@@ -90,7 +90,7 @@ export function SiteHeader({
     : undefined;
 
 
-  const logoClass = isLight ? "h-7 w-auto md:h-8" : "h-7 w-auto brightness-0 invert md:h-8";
+  const logoClass = "h-7 w-auto md:h-8";
   const navLinkClass = isLight
     ? "group relative font-sans text-sm text-ink/80 transition-colors hover:text-ink"
     : "group relative font-sans text-sm text-foreground/85 transition-colors hover:text-foreground";
@@ -175,7 +175,7 @@ export function SiteHeader({
               <img
                 src={logoSrc}
                 alt="A.W.A Capital"
-                className={isLight ? "h-7 w-auto" : "h-7 w-auto brightness-0 invert"}
+                className="h-7 w-auto"
                 width={338}
                 height={52}
               />
