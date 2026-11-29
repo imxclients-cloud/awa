@@ -1,7 +1,7 @@
 import { clean } from "@/lib/sanity-attr";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { WHATSAPP_ESPECIALISTA, TELEFONE_ESPECIALISTA } from "@/lib/contact";
 import { buildWhatsappUrl, sanityImageUrl, type SiteSettings } from "@/lib/sanity";
@@ -51,8 +51,19 @@ export function SiteHeader({
           labelAttr: undefined as string | undefined,
         }));
 
-  // Usa o logo claro só se ele tiver arquivo; senão, o logo principal
-  const logoObj = (isLight ? settings?.logo : (settings?.logoLight?.asset ? settings?.logoLight : settings?.logo)) as { alt?: string } | undefined;
+  const location = useLocation();
+  const currentPath = location?.pathname || "/";
+
+  // Seleciona a variante de logo associada à página atual, fallback para a primeira cadastrada
+  const variants = settings?.logoVariants && settings.logoVariants.length > 0 ? settings.logoVariants : null;
+  const matchedVariant = variants
+    ? variants.find((v) => Array.isArray(v.pages) && v.pages.some((p) => p === currentPath || p === "*" )) || variants[0]
+    : null;
+
+  const baseLogo = matchedVariant?.logo;
+
+  // Usa o mesmo logo para ambos os modos
+  const logoObj = baseLogo as { alt?: string } | undefined;
   const logoSrc = sanityImageUrl(logoObj as never, 240);
 
   const whatsappHref = buildWhatsappUrl(

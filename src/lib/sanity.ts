@@ -153,10 +153,18 @@ export type SanityTeamMember = {
   order?: number;
 };
 
+export type LogoVariant = {
+  _key?: string;
+  name?: string;
+  logo?: SanityImageSource & { alt?: string };
+  pages?: string[];
+};
+
 export type SiteSettings = {
   siteName?: string;
   logo?: SanityImageSource & { alt?: string };
   logoLight?: SanityImageSource & { alt?: string };
+  logoVariants?: LogoVariant[];
   defaultSeo?: SanitySeo;
   headScripts?: Array<{
     label?: string;
@@ -395,10 +403,9 @@ export const HOMEPAGE_QUERY = `{
 
 export const SITE_SETTINGS_QUERY = `{
   "siteName": coalesce(*[_id == "siteSettings"][0].siteName, "A.W.A Capital"),
-  "logo": *[_id == "site-header"][0].logo,
-  "logoLight": *[_id == "site-header"][0].logoLight,
-  "mainNav": *[_id == "site-header"][0].mainNav[]->{ _id, label, linkType, hash, internalPath, href, openInNewTab },
-  "headerCta": *[_id == "site-header"][0].headerCta,
+  "logoVariants": *[_id == "site-header-logo"][0].logoVariants[]{ _key, name, logo, pages },
+  "mainNav": *[_id == "site-header-nav"][0].mainNav[]->{ _id, label, linkType, hash, internalPath, href, openInNewTab },
+  "headerCta": *[_id == "site-header-cta"][0].headerCta,
   "footerColumns": coalesce(*[_id == "site-footer-columns"][0].footerColumns, *[_id == "site-footer"][0].footerColumns, *[_id == "siteSettings"][0].footerColumns)[]{ title, links[]{ label, linkType, hash, internalPath, href, openInNewTab } },
   "footerLegalText": coalesce(*[_id == "site-footer-legal"][0].footerLegalText, *[_id == "site-footer"][0].footerLegalText, *[_id == "siteSettings"][0].footerLegalText),
   "footerCopyright": coalesce(*[_id == "site-footer-legal"][0].footerCopyright, *[_id == "site-footer"][0].footerCopyright, *[_id == "siteSettings"][0].footerCopyright),
