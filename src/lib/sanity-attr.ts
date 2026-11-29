@@ -28,6 +28,8 @@ export function clean(value?: string | null): string {
 /** Singletons da home (espelham structure.ts e schemaTypes/documents/homeSections.ts) */
 export const Doc = {
   header: { id: "site-header", type: "siteHeader" },
+  headerLogo: { id: "site-header-logo", type: "siteHeaderLogo" },
+  headerCta: { id: "site-header-cta", type: "siteHeaderCta" },
   footerLogos: { id: "site-footer-logos", type: "siteFooterLogos" },
   contact: { id: "site-contact", type: "siteContact" },
   hero: { id: "home-hero", type: "homeHero" },

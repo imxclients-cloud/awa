@@ -78,9 +78,15 @@ export function SiteHeader({
       ? settings.headerCta.customLink.href
       : whatsappHref;
 
-  const logoAttr = sanityAttr(Doc.header.id, Doc.header.type, isLight ? "logo" : "logoLight");
+  const logoAttr = matchedVariant?._key
+    ? sanityAttr(
+        Doc.headerLogo.id,
+        Doc.headerLogo.type,
+        `logoVariants[_key=="${matchedVariant._key}"].logo`,
+      )
+    : undefined;
   const ctaAttr = settings?.headerCta?.label
-    ? sanityAttr(Doc.header.id, Doc.header.type, "headerCta.label")
+    ? sanityAttr(Doc.headerCta.id, Doc.headerCta.type, "headerCta.label")
     : undefined;
 
 
