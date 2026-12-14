@@ -214,88 +214,74 @@ export type XpFutureItem = { _key: string; title?: string; description?: string 
 
 export type XpFutureDoc = {
   _id: string;
-  heroBadge?: string;
   heroTitle?: string;
   heroParagraphs?: string[];
-  heroHighlight?: string;
-  heroCta?: Record<string, unknown> | null;
+  heroCtaLabel?: string;
   heroImage?: Record<string, unknown> & { alt?: string };
-  introBadge?: string;
   introTitle?: string;
   introParagraphs?: string[];
   introStat?: string;
-  journeyBadge?: string;
   journeyTitle?: string;
   journeyItems?: XpFutureItem[];
   journeyNote?: string;
-  programBadge?: string;
   programTitle?: string;
   programIntro?: string;
   programItems?: XpFutureItem[];
-  aboutBadge?: string;
   aboutTitle?: string;
+  aboutLead?: string;
+  aboutSublead?: string;
   aboutParagraphs?: string[];
-  audienceBadge?: string;
   audienceTitle?: string;
   audienceIntro?: string;
   audienceLead?: string;
   audienceItems?: string[];
   audienceClosing?: string;
-  requirementsBadge?: string;
   requirementsTitle?: string;
   requirementsIntro?: string;
-  requirementsItems?: XpFutureItem[];
-  videosBadge?: string;
+  requirementsItems?: string[];
   videosTitle?: string;
-  videos?: Array<{ _key: string; title?: string; description?: string; url?: string }>;
+  videos?: Array<{ _key: string; title?: string; url?: string }>;
   finalTitle?: string;
   finalParagraphs?: string[];
-  finalCta?: Record<string, unknown> | null;
   finalLocation?: string;
+  finalCtaLabel?: string;
   seoTitle?: string;
   seoDescription?: string;
 };
 
 const XP_FUTURE_QUERY = `*[_id=="page-xp-future"][0]{
   _id,
-  heroBadge,
   heroTitle,
   heroParagraphs,
-  heroHighlight,
-  heroCta{ label, action, whatsappMessage, customLink{ label, linkType, hash, internalPath, href, openInNewTab } },
+  heroCtaLabel,
   heroImage,
-  introBadge,
   introTitle,
   introParagraphs,
   introStat,
-  journeyBadge,
   journeyTitle,
   journeyItems[]{ _key, title, description },
   journeyNote,
-  programBadge,
   programTitle,
   programIntro,
   programItems[]{ _key, title, description },
-  aboutBadge,
   aboutTitle,
+  aboutLead,
+  aboutSublead,
   aboutParagraphs,
-  audienceBadge,
   audienceTitle,
   audienceIntro,
   audienceLead,
   audienceItems,
   audienceClosing,
-  requirementsBadge,
   requirementsTitle,
   requirementsIntro,
-  requirementsItems[]{ _key, title, description },
-  videosBadge,
+  requirementsItems,
   videosTitle,
-  videos[]{ _key, title, description, url },
+  videos[]{ _key, title, url },
   finalTitle,
   finalParagraphs,
-  finalCta{ label, action, whatsappMessage, customLink{ label, linkType, hash, internalPath, href, openInNewTab } },
   finalLocation,
+  finalCtaLabel,
   seoTitle,
   seoDescription
 }`;
