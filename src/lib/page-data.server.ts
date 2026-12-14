@@ -214,6 +214,7 @@ export type XpFutureItem = { _key: string; title?: string; description?: string 
 
 export type XpFutureDoc = {
   _id: string;
+  heroEyebrow?: string;
   heroTitle?: string;
   heroParagraphs?: string[];
   heroCtaLabel?: string;
@@ -251,6 +252,7 @@ export type XpFutureDoc = {
 
 const XP_FUTURE_QUERY = `*[_id=="page-xp-future"][0]{
   _id,
+  heroEyebrow,
   heroTitle,
   heroParagraphs,
   heroCtaLabel,
