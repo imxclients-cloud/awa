@@ -593,7 +593,7 @@ function XpFuture() {
               <Reveal delay={200}>
                 <p
                   data-sanity={at("finalLocation")}
-                  className="mt-6 font-sans text-xs tracking-[0.16em] uppercase"
+                  className="mt-6 font-sans text-xs tracking-[0.16em]"
                   style={{ color: "rgba(245,244,240,0.5)" }}
                 >
                   {page.finalLocation}
