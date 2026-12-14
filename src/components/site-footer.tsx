@@ -88,6 +88,16 @@ export function SiteFooter({ settings }: { settings?: SiteSettings | null } = {}
         }))
       : [];
 
+  const resolvedAddresses = (settings?.footerAddresses?.addresses ?? [])
+    .map((a) => ({
+      city: clean(a.city),
+      label: clean(a.label),
+      address: clean(a.address),
+      mapsUrl: a.mapsUrl || undefined,
+    }))
+    .filter((a) => a.city || a.address);
+  const addressesTitle = clean(settings?.footerAddresses?.title);
+
   const copyright =
     settings?.footerCopyright?.trim() ||
     (settings?.siteName?.trim()
@@ -212,6 +222,63 @@ export function SiteFooter({ settings }: { settings?: SiteSettings | null } = {}
             </div>
           </div>
         </div>
+
+        {/* endereços / unidades */}
+        {resolvedAddresses.length > 0 && (
+          <div className="mt-14 border-t pt-10" style={{ borderColor: "rgba(225,222,205,0.1)" }}>
+            {addressesTitle && (
+              <h3
+                data-sanity={editAttr(DocExtra.footerAddresses, "title")}
+                className="font-display text-[0.65rem] font-extrabold tracking-[0.3em] uppercase"
+                style={{ color: "rgba(254,178,2,0.85)" }}
+              >
+                {addressesTitle}
+              </h3>
+            )}
+            <div className="mt-6 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {resolvedAddresses.map((a, i) => (
+                <address key={`${a.city}-${i}`} className="not-italic">
+                  <p
+                    data-sanity={editAttr(DocExtra.footerAddresses, `addresses[${i}].city`)}
+                    className="font-display text-sm font-bold"
+                    style={{ color: "#e1decd" }}
+                  >
+                    {a.city}
+                    {a.label ? (
+                      <span
+                        data-sanity={editAttr(DocExtra.footerAddresses, `addresses[${i}].label`)}
+                        className="ml-2 font-sans text-[0.65rem] font-normal tracking-[0.16em] uppercase"
+                        style={{ color: "rgba(225,222,205,0.5)" }}
+                      >
+                        {a.label}
+                      </span>
+                    ) : null}
+                  </p>
+                  {a.mapsUrl ? (
+                    <a
+                      href={a.mapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-sanity={editAttr(DocExtra.footerAddresses, `addresses[${i}].address`)}
+                      className="mt-2 block font-sans text-sm leading-relaxed transition-colors duration-300 hover:text-[#FEB202]"
+                      style={{ color: "rgba(225,222,205,0.7)" }}
+                    >
+                      {a.address}
+                    </a>
+                  ) : (
+                    <p
+                      data-sanity={editAttr(DocExtra.footerAddresses, `addresses[${i}].address`)}
+                      className="mt-2 font-sans text-sm leading-relaxed"
+                      style={{ color: "rgba(225,222,205,0.7)" }}
+                    >
+                      {a.address}
+                    </p>
+                  )}
+                </address>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* disclaimers regulatórios XP */}
         <div className="mt-14 border-t pt-8" style={{ borderColor: "rgba(225,222,205,0.1)" }}>

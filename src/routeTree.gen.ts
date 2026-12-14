@@ -15,9 +15,11 @@ import { Route as AvisosLegaisRouteImport } from './routes/avisos-legais'
 import { Route as InformacoesRegulatoriasRouteImport } from './routes/informacoes-regulatorias'
 import { Route as PoliticaDePrivacidadeRouteImport } from './routes/politica-de-privacidade'
 import { Route as TermosDeUsoRouteImport } from './routes/termos-de-uso'
+import { Route as XpFutureRouteImport } from './routes/xp-future'
 import { Route as ApiCmsBackupRouteImport } from './routes/api/cms-backup'
 import { Route as ApiLeadsRouteImport } from './routes/api/leads'
 import { Route as ApiRevalidateRouteImport } from './routes/api/revalidate'
+import { Route as ApiSanityDebugRouteImport } from './routes/api/sanity-debug'
 import { Route as ApiDraftModeDisableRouteImport } from './routes/api/draft-mode/disable'
 import { Route as ApiDraftModeEnableRouteImport } from './routes/api/draft-mode/enable'
 
@@ -51,6 +53,11 @@ const TermosDeUsoRoute = TermosDeUsoRouteImport.update({
   path: '/termos-de-uso',
   getParentRoute: () => rootRouteImport,
 } as any)
+const XpFutureRoute = XpFutureRouteImport.update({
+  id: '/xp-future',
+  path: '/xp-future',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiCmsBackupRoute = ApiCmsBackupRouteImport.update({
   id: '/api/cms-backup',
   path: '/api/cms-backup',
@@ -64,6 +71,11 @@ const ApiLeadsRoute = ApiLeadsRouteImport.update({
 const ApiRevalidateRoute = ApiRevalidateRouteImport.update({
   id: '/api/revalidate',
   path: '/api/revalidate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSanityDebugRoute = ApiSanityDebugRouteImport.update({
+  id: '/api/sanity-debug',
+  path: '/api/sanity-debug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiDraftModeDisableRoute = ApiDraftModeDisableRouteImport.update({
@@ -84,9 +96,11 @@ export interface FileRoutesByFullPath {
   '/informacoes-regulatorias': typeof InformacoesRegulatoriasRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
+  '/xp-future': typeof XpFutureRoute
   '/api/cms-backup': typeof ApiCmsBackupRoute
   '/api/leads': typeof ApiLeadsRoute
   '/api/revalidate': typeof ApiRevalidateRoute
+  '/api/sanity-debug': typeof ApiSanityDebugRoute
   '/api/draft-mode/disable': typeof ApiDraftModeDisableRoute
   '/api/draft-mode/enable': typeof ApiDraftModeEnableRoute
 }
@@ -97,9 +111,11 @@ export interface FileRoutesByTo {
   '/informacoes-regulatorias': typeof InformacoesRegulatoriasRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
+  '/xp-future': typeof XpFutureRoute
   '/api/cms-backup': typeof ApiCmsBackupRoute
   '/api/leads': typeof ApiLeadsRoute
   '/api/revalidate': typeof ApiRevalidateRoute
+  '/api/sanity-debug': typeof ApiSanityDebugRoute
   '/api/draft-mode/disable': typeof ApiDraftModeDisableRoute
   '/api/draft-mode/enable': typeof ApiDraftModeEnableRoute
 }
@@ -111,9 +127,11 @@ export interface FileRoutesById {
   '/informacoes-regulatorias': typeof InformacoesRegulatoriasRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
+  '/xp-future': typeof XpFutureRoute
   '/api/cms-backup': typeof ApiCmsBackupRoute
   '/api/leads': typeof ApiLeadsRoute
   '/api/revalidate': typeof ApiRevalidateRoute
+  '/api/sanity-debug': typeof ApiSanityDebugRoute
   '/api/draft-mode/disable': typeof ApiDraftModeDisableRoute
   '/api/draft-mode/enable': typeof ApiDraftModeEnableRoute
 }
@@ -126,9 +144,11 @@ export interface FileRouteTypes {
     | '/informacoes-regulatorias'
     | '/politica-de-privacidade'
     | '/termos-de-uso'
+    | '/xp-future'
     | '/api/cms-backup'
     | '/api/leads'
     | '/api/revalidate'
+    | '/api/sanity-debug'
     | '/api/draft-mode/disable'
     | '/api/draft-mode/enable'
   fileRoutesByTo: FileRoutesByTo
@@ -139,9 +159,11 @@ export interface FileRouteTypes {
     | '/informacoes-regulatorias'
     | '/politica-de-privacidade'
     | '/termos-de-uso'
+    | '/xp-future'
     | '/api/cms-backup'
     | '/api/leads'
     | '/api/revalidate'
+    | '/api/sanity-debug'
     | '/api/draft-mode/disable'
     | '/api/draft-mode/enable'
   id:
@@ -152,9 +174,11 @@ export interface FileRouteTypes {
     | '/informacoes-regulatorias'
     | '/politica-de-privacidade'
     | '/termos-de-uso'
+    | '/xp-future'
     | '/api/cms-backup'
     | '/api/leads'
     | '/api/revalidate'
+    | '/api/sanity-debug'
     | '/api/draft-mode/disable'
     | '/api/draft-mode/enable'
   fileRoutesById: FileRoutesById
@@ -166,9 +190,11 @@ export interface RootRouteChildren {
   InformacoesRegulatoriasRoute: typeof InformacoesRegulatoriasRoute
   PoliticaDePrivacidadeRoute: typeof PoliticaDePrivacidadeRoute
   TermosDeUsoRoute: typeof TermosDeUsoRoute
+  XpFutureRoute: typeof XpFutureRoute
   ApiCmsBackupRoute: typeof ApiCmsBackupRoute
   ApiLeadsRoute: typeof ApiLeadsRoute
   ApiRevalidateRoute: typeof ApiRevalidateRoute
+  ApiSanityDebugRoute: typeof ApiSanityDebugRoute
   ApiDraftModeDisableRoute: typeof ApiDraftModeDisableRoute
   ApiDraftModeEnableRoute: typeof ApiDraftModeEnableRoute
 }
@@ -217,6 +243,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermosDeUsoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/xp-future': {
+      id: '/xp-future'
+      path: '/xp-future'
+      fullPath: '/xp-future'
+      preLoaderRoute: typeof XpFutureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/cms-backup': {
       id: '/api/cms-backup'
       path: '/api/cms-backup'
@@ -236,6 +269,13 @@ declare module '@tanstack/react-router' {
       path: '/api/revalidate'
       fullPath: '/api/revalidate'
       preLoaderRoute: typeof ApiRevalidateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/sanity-debug': {
+      id: '/api/sanity-debug'
+      path: '/api/sanity-debug'
+      fullPath: '/api/sanity-debug'
+      preLoaderRoute: typeof ApiSanityDebugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/draft-mode/disable': {
@@ -262,9 +302,11 @@ const rootRouteChildren: RootRouteChildren = {
   InformacoesRegulatoriasRoute: InformacoesRegulatoriasRoute,
   PoliticaDePrivacidadeRoute: PoliticaDePrivacidadeRoute,
   TermosDeUsoRoute: TermosDeUsoRoute,
+  XpFutureRoute: XpFutureRoute,
   ApiCmsBackupRoute: ApiCmsBackupRoute,
   ApiLeadsRoute: ApiLeadsRoute,
   ApiRevalidateRoute: ApiRevalidateRoute,
+  ApiSanityDebugRoute: ApiSanityDebugRoute,
   ApiDraftModeDisableRoute: ApiDraftModeDisableRoute,
   ApiDraftModeEnableRoute: ApiDraftModeEnableRoute,
 }
