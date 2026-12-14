@@ -536,7 +536,7 @@ function XpFuture() {
                       src={video.embed as string}
                       title={video.title || "Vídeo XP Future"}
                       className="w-full rounded-xl border-0"
-                      style={{ height: 560 }}
+                      style={{ height: 700 }}
                       loading="lazy"
                       allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
                       allowFullScreen
