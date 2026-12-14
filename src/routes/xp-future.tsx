@@ -158,6 +158,17 @@ function XpFuture() {
         <div className="mx-auto w-full max-w-[1200px] px-5 md:px-8">
           <div className={`grid items-center gap-12 ${heroImage ? "lg:grid-cols-[1.15fr_0.85fr]" : ""}`}>
             <div>
+              {clean(page?.heroEyebrow) ? (
+                <Reveal>
+                  <p
+                    data-sanity={at("heroEyebrow")}
+                    className="mb-5 font-display text-xs font-extrabold tracking-[0.28em]"
+                    style={{ color: "#FEB202" }}
+                  >
+                    {clean(page?.heroEyebrow)}
+                  </p>
+                </Reveal>
+              ) : null}
               <Reveal>
                 <h1
                   data-sanity={at("heroTitle")}
