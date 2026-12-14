@@ -52,6 +52,7 @@ export const DocExtra = {
   footerColumns: { id: "site-footer-columns", type: "siteFooterColumns" },
   footerLegal: { id: "site-footer-legal", type: "siteFooterLegal" },
   footerSocial: { id: "site-footer-social", type: "siteFooterSocial" },
+  footerAddresses: { id: "site-footer-addresses", type: "siteFooterAddresses" },
 } as const;
 
 /** Singletons e documentos das páginas internas */

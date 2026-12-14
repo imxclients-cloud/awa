@@ -191,6 +191,10 @@ export type SiteSettings = {
   leadsFromName?: string;
   leadsSaveToSanity?: boolean;
   addresses?: Array<{ city?: string; label?: string; address?: string; mapsUrl?: string }>;
+  footerAddresses?: {
+    title?: string;
+    addresses?: Array<{ city?: string; label?: string; address?: string; mapsUrl?: string }>;
+  };
   socialLinks?: Array<{ network?: string; label?: string; url?: string }>;
   socialTitle?: string;
   cookiesLabel?: string;
@@ -430,6 +434,7 @@ export const SITE_SETTINGS_QUERY = `{
   "messageSecundario": *[_id == "site-contact"][0].messageSecundario,
   "email": *[_id == "site-contact"][0].email,
   "addresses": *[_id == "site-contact"][0].addresses[]{ city, label, address, mapsUrl },
+  "footerAddresses": *[_id == "site-footer-addresses"][0]{ title, addresses[]{ city, label, address, mapsUrl } },
   "leadsNotifyEmail": *[_id == "site-leads"][0].leadsNotifyEmail,
   "leadsNotifyCc": *[_id == "site-leads"][0].leadsNotifyCc,
   "leadsEmailSubject": *[_id == "site-leads"][0].leadsEmailSubject,

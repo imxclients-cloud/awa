@@ -209,3 +209,114 @@ export const loadAssessores = createServerFn({ method: "GET" }).handler(
     }
   },
 );
+
+export type XpFutureItem = { _key: string; title?: string; description?: string };
+
+export type XpFutureDoc = {
+  _id: string;
+  heroBadge?: string;
+  heroTitle?: string;
+  heroParagraphs?: string[];
+  heroHighlight?: string;
+  heroCta?: Record<string, unknown> | null;
+  heroImage?: Record<string, unknown> & { alt?: string };
+  introBadge?: string;
+  introTitle?: string;
+  introParagraphs?: string[];
+  introStat?: string;
+  journeyBadge?: string;
+  journeyTitle?: string;
+  journeyItems?: XpFutureItem[];
+  journeyNote?: string;
+  programBadge?: string;
+  programTitle?: string;
+  programIntro?: string;
+  programItems?: XpFutureItem[];
+  aboutBadge?: string;
+  aboutTitle?: string;
+  aboutParagraphs?: string[];
+  audienceBadge?: string;
+  audienceTitle?: string;
+  audienceIntro?: string;
+  audienceLead?: string;
+  audienceItems?: string[];
+  audienceClosing?: string;
+  requirementsBadge?: string;
+  requirementsTitle?: string;
+  requirementsIntro?: string;
+  requirementsItems?: XpFutureItem[];
+  videosBadge?: string;
+  videosTitle?: string;
+  videos?: Array<{ _key: string; title?: string; description?: string; url?: string }>;
+  finalTitle?: string;
+  finalParagraphs?: string[];
+  finalCta?: Record<string, unknown> | null;
+  finalLocation?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+};
+
+const XP_FUTURE_QUERY = `*[_id=="page-xp-future"][0]{
+  _id,
+  heroBadge,
+  heroTitle,
+  heroParagraphs,
+  heroHighlight,
+  heroCta{ label, action, whatsappMessage, customLink{ label, linkType, hash, internalPath, href, openInNewTab } },
+  heroImage,
+  introBadge,
+  introTitle,
+  introParagraphs,
+  introStat,
+  journeyBadge,
+  journeyTitle,
+  journeyItems[]{ _key, title, description },
+  journeyNote,
+  programBadge,
+  programTitle,
+  programIntro,
+  programItems[]{ _key, title, description },
+  aboutBadge,
+  aboutTitle,
+  aboutParagraphs,
+  audienceBadge,
+  audienceTitle,
+  audienceIntro,
+  audienceLead,
+  audienceItems,
+  audienceClosing,
+  requirementsBadge,
+  requirementsTitle,
+  requirementsIntro,
+  requirementsItems[]{ _key, title, description },
+  videosBadge,
+  videosTitle,
+  videos[]{ _key, title, description, url },
+  finalTitle,
+  finalParagraphs,
+  finalCta{ label, action, whatsappMessage, customLink{ label, linkType, hash, internalPath, href, openInNewTab } },
+  finalLocation,
+  seoTitle,
+  seoDescription
+}`;
+
+export const loadXpFuture = createServerFn({ method: "GET" }).handler(
+  async (): Promise<{
+    page: XpFutureDoc | null;
+    settings: SiteSettings | null;
+    preview: boolean;
+  }> => {
+    const preview = isPreviewRequest();
+    const client = getSanityClient({ preview });
+    try {
+      const [page, settings] = await Promise.all([
+        client.fetch<XpFutureDoc | null>(XP_FUTURE_QUERY),
+        fetchSiteSettings({ preview }),
+      ]);
+      return { page, settings, preview };
+    } catch (err) {
+      console.error("[page-data] xp-future", err);
+      return { page: null, settings: null, preview };
+    }
+  },
+);
