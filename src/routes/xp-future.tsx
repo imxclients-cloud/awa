@@ -5,6 +5,7 @@ import { Reveal } from "@/components/reveal";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { WhatsappFloat } from "@/components/whatsapp-float";
+import { InstagramEmbed } from "@/components/instagram-embed";
 import { buildSeoMeta, siteOrigin } from "@/lib/seo-meta";
 import { resolveCtaHref, sanityImageUrl, type SiteSettings } from "@/lib/sanity";
 import { clean, editAttr } from "@/lib/sanity-attr";
@@ -25,21 +26,18 @@ const DEFAULT_SEO = {
 /** Mensagem usada nos botões de WhatsApp. */
 const WHATSAPP_MESSAGE = "Olá, quero saber mais sobre o XP Future na A.W.A Capital.";
 
-/** Transforma o link do reel/post do Instagram no endereço do player incorporado. */
-function instagramEmbed(url?: string | null): string | null {
+/** Confere se o link é de um reel/post do Instagram. */
+function isInstagramUrl(url?: string | null): boolean {
   const raw = clean(url);
-  if (!raw) return null;
+  if (!raw) return false;
   try {
     const u = new URL(raw);
-    if (!/(^|\.)instagram\.com$/i.test(u.hostname)) return null;
+    if (!/(^|\.)instagram\.com$/i.test(u.hostname)) return false;
     const parts = u.pathname.split("/").filter(Boolean);
-    if (parts.length < 2) return null;
-    const [kind, id] = parts;
-    if (!["p", "reel", "reels", "tv"].includes(kind)) return null;
-    const base = kind === "reels" ? "reel" : kind;
-    return `https://www.instagram.com/${base}/${id}/embed/`;
+    if (parts.length < 2) return false;
+    return ["p", "reel", "reels", "tv"].includes(parts[0]);
   } catch {
-    return null;
+    return false;
   }
 }
 
@@ -150,8 +148,8 @@ function XpFuture() {
   const audienceItems = (page?.audienceItems ?? []).map((i) => clean(i)).filter(Boolean);
   const requirementItems = (page?.requirementsItems ?? []).map((i) => clean(i)).filter(Boolean);
   const videos = (page?.videos ?? [])
-    .map((v) => ({ ...v, embed: instagramEmbed(v.url), title: clean(v.title) }))
-    .filter((v) => v.embed);
+    .map((v) => ({ ...v, url: clean(v.url) }))
+    .filter((v) => isInstagramUrl(v.url));
   const heroImage = sanityImageUrl(page?.heroImage as never, 1200);
 
   return (
@@ -542,15 +540,7 @@ function XpFuture() {
               {videos.map((video, i) => (
                 <Reveal key={video._key || i} delay={i * 70}>
                   <figure className="overflow-hidden rounded-2xl bg-white p-3 shadow-[0_10px_40px_rgba(17,17,17,0.06)]">
-                    <iframe
-                      src={video.embed as string}
-                      title="Conteúdo do XP Future no Instagram"
-                      className="w-full rounded-xl border-0"
-                      style={{ height: 700 }}
-                      loading="lazy"
-                      allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                      allowFullScreen
-                    />
+                    <InstagramEmbed url={video.url as string} />
                   </figure>
                 </Reveal>
               ))}
