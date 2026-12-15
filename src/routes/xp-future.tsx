@@ -65,6 +65,29 @@ export const Route = createFileRoute("/xp-future")({
 const paragraphsOf = (value?: string[] | null) =>
   (value ?? []).map((p) => clean(p)).filter(Boolean);
 
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Destaca trechos definidos no CMS aplicando negrito ao texto exato encontrado. */
+function withBoldPhrases(text: string, phrases?: string[] | null) {
+  const list = (phrases ?? []).map((p) => clean(p)).filter(Boolean);
+  if (list.length === 0) return text;
+  const set = new Set(list.map((p) => p.toLowerCase()));
+  const pattern = list
+    .slice()
+    .sort((a, b) => b.length - a.length)
+    .map(escapeRegExp)
+    .join("|");
+  return text.split(new RegExp(`(${pattern})`, "gi")).map((part, i) =>
+    set.has(part.toLowerCase()) ? (
+      <strong key={i} className="font-bold">
+        {part}
+      </strong>
+    ) : (
+      part
+    ),
+  );
+}
+
 function CtaButton({ settings, label }: { settings?: SiteSettings | null; label?: string }) {
   const href = resolveCtaHref(null, settings, {
     defaultAction: "whatsapp_expansao",
@@ -119,6 +142,7 @@ function XpFuture() {
 
   const heroParagraphs = paragraphsOf(page?.heroParagraphs);
   const introParagraphs = paragraphsOf(page?.introParagraphs);
+  const introBoldPhrases = (page?.introBoldPhrases ?? []).map((p) => clean(p)).filter(Boolean);
   const aboutParagraphs = paragraphsOf(page?.aboutParagraphs);
   const finalParagraphs = paragraphsOf(page?.finalParagraphs);
   const journeyItems = (page?.journeyItems ?? []).filter((i) => clean(i.title) || clean(i.description));
@@ -243,7 +267,7 @@ function XpFuture() {
                       className="font-sans text-[0.95rem] leading-relaxed md:text-base"
                       style={{ color: "#555555" }}
                     >
-                      {p}
+                      {withBoldPhrases(p, introBoldPhrases)}
                     </p>
                   </Reveal>
                 ))}
@@ -262,15 +286,9 @@ function XpFuture() {
               {journeyItems.map((item, i) => (
                 <Reveal key={item._key || i} delay={(i % 2) * 80}>
                   <article className="h-full rounded-2xl bg-white p-7 shadow-[0_10px_40px_rgba(17,17,17,0.05)]">
-                    <span
-                      className="font-display text-xs font-extrabold tracking-[0.2em]"
-                      style={{ color: "#FEB202" }}
-                    >
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
                     <h3
                       data-sanity={at(`journeyItems[${i}].title`)}
-                      className="mt-3 font-display text-lg font-bold"
+                      className="font-display text-lg font-bold"
                       style={{ color: "#232323" }}
                     >
                       {item.title}
@@ -333,20 +351,12 @@ function XpFuture() {
               {programItems.map((item, i) => (
                 <Reveal key={item._key || i} delay={(i % 2) * 80}>
                   <article className="h-full px-7 py-8" style={{ background: "#1B1B1B" }}>
-                    <div className="flex items-baseline gap-3">
-                      <span
-                        className="font-display text-xs font-extrabold tracking-[0.2em]"
-                        style={{ color: "#FEB202" }}
-                      >
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
-                      <h3
-                        data-sanity={at(`programItems[${i}].title`)}
-                        className="font-display text-lg font-bold text-white"
-                      >
-                        {item.title}
-                      </h3>
-                    </div>
+                    <h3
+                      data-sanity={at(`programItems[${i}].title`)}
+                      className="font-display text-lg font-bold text-white"
+                    >
+                      {item.title}
+                    </h3>
                     <p
                       data-sanity={at(`programItems[${i}].description`)}
                       className="mt-3 font-sans text-sm leading-relaxed"
@@ -534,20 +544,13 @@ function XpFuture() {
                   <figure className="overflow-hidden rounded-2xl bg-white p-3 shadow-[0_10px_40px_rgba(17,17,17,0.06)]">
                     <iframe
                       src={video.embed as string}
-                      title={video.title || "Vídeo XP Future"}
+                      title="Conteúdo do XP Future no Instagram"
                       className="w-full rounded-xl border-0"
                       style={{ height: 700 }}
                       loading="lazy"
                       allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
                       allowFullScreen
                     />
-                    <figcaption
-                      data-sanity={at(`videos[${i}].title`)}
-                      className="px-2 pt-3 pb-1 font-display text-sm font-bold"
-                      style={{ color: "#232323" }}
-                    >
-                      {video.title}
-                    </figcaption>
                   </figure>
                 </Reveal>
               ))}

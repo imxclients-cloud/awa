@@ -221,6 +221,7 @@ export type XpFutureDoc = {
   heroImage?: Record<string, unknown> & { alt?: string };
   introTitle?: string;
   introParagraphs?: string[];
+  introBoldPhrases?: string[];
   introStat?: string;
   journeyTitle?: string;
   journeyItems?: XpFutureItem[];
@@ -259,6 +260,7 @@ const XP_FUTURE_QUERY = `*[_id=="page-xp-future"][0]{
   heroImage,
   introTitle,
   introParagraphs,
+  introBoldPhrases,
   introStat,
   journeyTitle,
   journeyItems[]{ _key, title, description },
