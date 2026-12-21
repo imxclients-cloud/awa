@@ -5,7 +5,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { isDraftModeFromCookieHeader } from "@/lib/draft-mode";
-import { getSanityClient, fetchSiteSettings, type SiteSettings } from "@/lib/sanity";
+import { getSanityClient, fetchSiteSettings, type SanityCta, type SiteSettings } from "@/lib/sanity";
 import { isProductionDeploy, shouldUseDrafts } from "@/lib/sanity-perspective";
 
 function isPreviewRequest(): boolean {
@@ -206,6 +206,96 @@ export const loadAssessores = createServerFn({ method: "GET" }).handler(
     } catch (err) {
       console.error("[page-data] assessores", err);
       return { assessores: [], page: null, settings: null, preview };
+    }
+  },
+);
+
+export type FreePageBlock = {
+  _key: string;
+  _type: string;
+  eyebrow?: string;
+  badge?: string;
+  title?: string;
+  subtitle?: string;
+  body?: string;
+  imagePosition?: "left" | "right";
+  align?: "left" | "center";
+  image?: Record<string, unknown> & { alt?: string };
+  items?: Array<{ _key: string; title?: string; description?: string }>;
+  formTitle?: string;
+  submitLabel?: string;
+  successMessage?: string;
+  cta?: SanityCta;
+};
+
+export type FreePageDoc = {
+  _id: string;
+  title?: string;
+  slug?: string;
+  seo?: LegalSeo;
+  blocks?: FreePageBlock[];
+};
+
+const FREE_PAGE_QUERY = `*[_type == "freePage" && slug.current == $slug][0]{
+  _id,
+  title,
+  "slug": slug.current,
+  seo{
+    title,
+    description,
+    keywords,
+    ogTitle,
+    ogDescription,
+    ogImage,
+    twitterCard,
+    noIndex
+  },
+  blocks[]{
+    _key,
+    _type,
+    eyebrow,
+    badge,
+    title,
+    subtitle,
+    body,
+    imagePosition,
+    align,
+    image,
+    items[]{ _key, title, description },
+    formTitle,
+    submitLabel,
+    successMessage,
+    cta{
+      label,
+      action,
+      whatsappMessage,
+      customLink{ label, linkType, hash, internalPath, href, openInNewTab }
+    }
+  }
+}`;
+
+export const loadFreePage = createServerFn({ method: "GET" }).handler(
+  async (
+    ctx,
+  ): Promise<{
+    page: FreePageDoc | null;
+    settings: SiteSettings | null;
+    preview: boolean;
+  }> => {
+    const data = (ctx as { data?: { slug?: string } }).data ?? { slug: "" };
+    const slug = data.slug || "";
+    const preview = isPreviewRequest();
+    if (!slug) return { page: null, settings: null, preview };
+    const client = getSanityClient({ preview });
+    try {
+      const [page, settings] = await Promise.all([
+        client.fetch<FreePageDoc | null>(FREE_PAGE_QUERY, { slug }),
+        fetchSiteSettings({ preview }),
+      ]);
+      return { page, settings, preview };
+    } catch (err) {
+      console.error("[page-data] freePage", slug, err);
+      return { page: null, settings: null, preview };
     }
   },
 );
