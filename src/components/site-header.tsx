@@ -28,19 +28,39 @@ export function SiteHeader({
   const [open, setOpen] = useState(false);
   const isLight = variant === "light";
 
+  /** Rotas fixas conhecidas do router (recebem navegação interna do TanStack). */
+  const staticRoutes = new Set([
+    "/",
+    "/assessores",
+    "/xp-future",
+    "/termos-de-uso",
+    "/politica-de-privacidade",
+    "/avisos-legais",
+    "/informacoes-regulatorias",
+  ]);
+
   const resolvedNav =
     settings?.mainNav && settings.mainNav.length > 0
-      ? settings.mainNav.map((item) => ({
-          id: item._id,
-          label: item.label || "",
-          to: item.linkType === "internal" ? (item.internalPath || "/") : "/",
-          hash: item.linkType === "hash" ? item.hash : undefined,
-          href: item.linkType === "external" ? item.href : undefined,
-          external: item.linkType === "external",
-          labelAttr: item._id
-            ? sanityAttr(item._id, "menuItem", "label")
-            : undefined,
-        }))
+      ? settings.mainNav.map((item) => {
+          const internalPath =
+            item.linkType === "internal"
+              ? item.internalPageSlug
+                ? `/${item.internalPageSlug}`
+                : item.internalPath || "/"
+              : "/";
+          return {
+            id: item._id,
+            label: item.label || "",
+            to: internalPath,
+            hash: item.linkType === "hash" ? item.hash : undefined,
+            href: item.linkType === "external" ? item.href : undefined,
+            external: item.linkType === "external",
+            dynamic: item.linkType === "internal" && !staticRoutes.has(internalPath),
+            labelAttr: item._id
+              ? sanityAttr(item._id, "menuItem", "label")
+              : undefined,
+          };
+        })
       : navItems.map((item) => ({
           id: undefined as string | undefined,
           label: item.label,
@@ -48,16 +68,22 @@ export function SiteHeader({
           hash: item.hash,
           href: undefined as string | undefined,
           external: false,
+          dynamic: false,
           labelAttr: undefined as string | undefined,
         }));
 
   const location = useLocation();
   const currentPath = location?.pathname || "/";
 
-  // Seleciona a variante de logo associada à página atual, fallback para a primeira cadastrada
+  // 1) versão associada à página atual; 2) cabeçalho claro sem associação usa a
+  // versão das páginas internas claras (/assessores); 3) primeira cadastrada.
   const variants = settings?.logoVariants && settings.logoVariants.length > 0 ? settings.logoVariants : null;
   const matchedVariant = variants
-    ? variants.find((v) => Array.isArray(v.pages) && v.pages.some((p) => p === currentPath || p === "*" )) || variants[0]
+    ? variants.find((v) => Array.isArray(v.pages) && v.pages.some((p) => p === currentPath || p === "*")) ||
+      (isLight
+        ? variants.find((v) => Array.isArray(v.pages) && v.pages.includes("/assessores"))
+        : undefined) ||
+      variants[0]
     : null;
 
   const baseLogo = matchedVariant?.logo;
@@ -135,18 +161,31 @@ export function SiteHeader({
         </Link>
 
         <nav className="hidden items-center justify-end gap-6 lg:flex">
-          {resolvedNav.map((item) => (
-            <Link
-              key={item.id || item.label}
-              to={item.to}
-              hash={item.hash}
-              className={navLinkClass}
-              {...(item.labelAttr ? { "data-sanity": item.labelAttr } : {})}
-            >
-              {item.label}
-              <span className="absolute -bottom-1.5 left-0 h-px w-0 bg-accent transition-all duration-300 group-hover:w-full" />
-            </Link>
-          ))}
+          {resolvedNav.map((item) =>
+            item.external || item.dynamic ? (
+              <a
+                key={item.id || item.label}
+                href={item.external ? item.href : item.to}
+                {...(item.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                className={navLinkClass}
+                {...(item.labelAttr ? { "data-sanity": item.labelAttr } : {})}
+              >
+                {item.label}
+                <span className="absolute -bottom-1.5 left-0 h-px w-0 bg-accent transition-all duration-300 group-hover:w-full" />
+              </a>
+            ) : (
+              <Link
+                key={item.id || item.label}
+                to={item.to}
+                hash={item.hash}
+                className={navLinkClass}
+                {...(item.labelAttr ? { "data-sanity": item.labelAttr } : {})}
+              >
+                {item.label}
+                <span className="absolute -bottom-1.5 left-0 h-px w-0 bg-accent transition-all duration-300 group-hover:w-full" />
+              </Link>
+            ),
+          )}
         </nav>
 
         <div className="hidden justify-self-end lg:block">
@@ -189,20 +228,35 @@ export function SiteHeader({
               </button>
             </div>
             <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-5 pt-6">
-              {resolvedNav.map((item) => (
-                <Link
-                  key={item.id || item.label}
-                  to={item.to}
-                  hash={item.hash}
-                  onClick={() => setOpen(false)}
-                  className={`shrink-0 border-b py-4 font-sans text-lg ${
-                    isLight ? "border-ink-hairline text-ink" : "border-hairline text-foreground"
-                  }`}
-                  {...(item.labelAttr ? { "data-sanity": item.labelAttr } : {})}
-                >
-                  {item.label}
-                </Link>
-              ))}
+              {resolvedNav.map((item) =>
+                item.external || item.dynamic ? (
+                  <a
+                    key={item.id || item.label}
+                    href={item.external ? item.href : item.to}
+                    {...(item.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    onClick={() => setOpen(false)}
+                    className={`shrink-0 border-b py-4 font-sans text-lg ${
+                      isLight ? "border-ink-hairline text-ink" : "border-hairline text-foreground"
+                    }`}
+                    {...(item.labelAttr ? { "data-sanity": item.labelAttr } : {})}
+                  >
+                    {item.label}
+                  </a>
+                ) : (
+                  <Link
+                    key={item.id || item.label}
+                    to={item.to}
+                    hash={item.hash}
+                    onClick={() => setOpen(false)}
+                    className={`shrink-0 border-b py-4 font-sans text-lg ${
+                      isLight ? "border-ink-hairline text-ink" : "border-hairline text-foreground"
+                    }`}
+                    {...(item.labelAttr ? { "data-sanity": item.labelAttr } : {})}
+                  >
+                    {item.label}
+                  </Link>
+                ),
+              )}
             </nav>
             <div className="shrink-0 p-5 pb-10">
               <a

@@ -38,10 +38,23 @@ type LinkFooterProps = {
   to?: InternalRoute | undefined;
   hash?: string | undefined;
   external?: boolean | undefined;
+  /** Caminho ainda sem rota fixa (ex.: página criada no CMS) — abre como link comum. */
+  plain?: boolean | undefined;
   children: ReactNode;
 };
 
-function LinkFooter({ href, to, hash, external, children }: LinkFooterProps) {
+/** Rotas fixas do site; qualquer outro caminho interno é uma página criada no CMS. */
+const STATIC_ROUTES = new Set([
+  "/",
+  "/assessores",
+  "/xp-future",
+  "/termos-de-uso",
+  "/politica-de-privacidade",
+  "/avisos-legais",
+  "/informacoes-regulatorias",
+]);
+
+function LinkFooter({ href, to, hash, external, plain, children }: LinkFooterProps) {
   const conteudo = (
     <>
       {children}
@@ -52,6 +65,14 @@ function LinkFooter({ href, to, hash, external, children }: LinkFooterProps) {
       />
     </>
   );
+
+  if (to && plain) {
+    return (
+      <a href={`${to}${hash ? `#${hash}` : ""}`} className={linkClassName}>
+        {conteudo}
+      </a>
+    );
+  }
 
   if (to) {
     return (
@@ -78,13 +99,26 @@ export function SiteFooter({ settings }: { settings?: SiteSettings | null } = {}
     settings?.footerColumns && settings.footerColumns.length > 0
       ? settings.footerColumns.map((c) => ({
           titulo: c.title || "",
-          links: (c.links || []).map((l) => ({
-            label: l.label || "",
-            to: (l.linkType === "internal" ? (l.internalPath as any) : l.linkType === "hash" ? "/" : undefined),
-            hash: l.linkType === "hash" ? l.hash : undefined,
-            href: l.linkType === "external" ? l.href : undefined,
-            external: l.linkType === "external",
-          })),
+          links: (c.links || []).map((l) => {
+            const internalPath =
+              l.linkType === "internal"
+                ? l.internalPageSlug
+                  ? `/${l.internalPageSlug}`
+                  : l.internalPath || "/"
+                : undefined;
+            return {
+              label: l.label || "",
+              to: (l.linkType === "internal"
+                ? internalPath
+                : l.linkType === "hash"
+                  ? "/"
+                  : undefined) as InternalRoute | undefined,
+              plain: Boolean(internalPath && !STATIC_ROUTES.has(internalPath)),
+              hash: l.linkType === "hash" ? l.hash : undefined,
+              href: l.linkType === "external" ? l.href : undefined,
+              external: l.linkType === "external",
+            };
+          }),
         }))
       : [];
 
@@ -170,7 +204,7 @@ export function SiteFooter({ settings }: { settings?: SiteSettings | null } = {}
               <ul className="mt-5 flex flex-col gap-3">
                 {c.links.map((l, j) => (
                   <li key={`${l.label}-${j}`}>
-                    <LinkFooter href={l.href} to={l.to} hash={l.hash} external={l.external}>
+                    <LinkFooter href={l.href} to={l.to} hash={l.hash} external={l.external} plain={l.plain}>
                       <span data-sanity={editAttr(DocExtra.footerColumns, `footerColumns[${i}].links[${j}].label`)}>{l.label}</span>
                     </LinkFooter>
                   </li>

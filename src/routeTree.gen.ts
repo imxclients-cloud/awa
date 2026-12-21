@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SlugRouteImport } from './routes/$slug'
 import { Route as AssessoresRouteImport } from './routes/assessores'
 import { Route as AvisosLegaisRouteImport } from './routes/avisos-legais'
 import { Route as InformacoesRegulatoriasRouteImport } from './routes/informacoes-regulatorias'
@@ -26,6 +27,11 @@ import { Route as ApiDraftModeEnableRouteImport } from './routes/api/draft-mode/
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SlugRoute = SlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AssessoresRoute = AssessoresRouteImport.update({
@@ -91,6 +97,7 @@ const ApiDraftModeEnableRoute = ApiDraftModeEnableRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$slug': typeof SlugRoute
   '/assessores': typeof AssessoresRoute
   '/avisos-legais': typeof AvisosLegaisRoute
   '/informacoes-regulatorias': typeof InformacoesRegulatoriasRoute
@@ -106,6 +113,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$slug': typeof SlugRoute
   '/assessores': typeof AssessoresRoute
   '/avisos-legais': typeof AvisosLegaisRoute
   '/informacoes-regulatorias': typeof InformacoesRegulatoriasRoute
@@ -122,6 +130,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$slug': typeof SlugRoute
   '/assessores': typeof AssessoresRoute
   '/avisos-legais': typeof AvisosLegaisRoute
   '/informacoes-regulatorias': typeof InformacoesRegulatoriasRoute
@@ -139,6 +148,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/$slug'
     | '/assessores'
     | '/avisos-legais'
     | '/informacoes-regulatorias'
@@ -154,6 +164,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/$slug'
     | '/assessores'
     | '/avisos-legais'
     | '/informacoes-regulatorias'
@@ -169,6 +180,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/$slug'
     | '/assessores'
     | '/avisos-legais'
     | '/informacoes-regulatorias'
@@ -185,6 +197,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SlugRoute: typeof SlugRoute
   AssessoresRoute: typeof AssessoresRoute
   AvisosLegaisRoute: typeof AvisosLegaisRoute
   InformacoesRegulatoriasRoute: typeof InformacoesRegulatoriasRoute
@@ -206,6 +219,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$slug': {
+      id: '/$slug'
+      path: '/$slug'
+      fullPath: '/$slug'
+      preLoaderRoute: typeof SlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/assessores': {
@@ -297,6 +317,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SlugRoute: SlugRoute,
   AssessoresRoute: AssessoresRoute,
   AvisosLegaisRoute: AvisosLegaisRoute,
   InformacoesRegulatoriasRoute: InformacoesRegulatoriasRoute,
